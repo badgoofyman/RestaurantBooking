@@ -48,8 +48,8 @@ public:
 	const int CAPACITY_PER_HOUR = 3;
 
 	BookingScheduler bookingScheduler{ CAPACITY_PER_HOUR };
-	TestableSmsSender testableSmsSender;
-	TestableMailSender testableMailSender;
+	NiceMock<TestableSmsSender> testableSmsSender;
+	NiceMock<TestableMailSender> testableMailSender;
 };
 
 TEST_F(BookingItem, 예약은정시에만가능하다정시가아닌경우예약불가) {
@@ -90,20 +90,20 @@ TEST_F(BookingItem, 시간대별인원제한이있다같은시간대가다르면
 
 TEST_F(BookingItem, 예약완료시SMS는무조건발송) {
 	Schedule* schedule = new Schedule{ ON_THE_HOUR, CAPACITY_PER_HOUR, CUSTOMER };
+	EXPECT_CALL(testableSmsSender, send(schedule)).Times(1);
 	bookingScheduler.addSchedule(schedule);
-	EXPECT_EQ(true, testableSmsSender.isSendMethodIsCalled());
 }
 
 TEST_F(BookingItem, 이메일이없는경우에는이메일미발송) {
 	Schedule* schedule = new Schedule{ ON_THE_HOUR, CAPACITY_PER_HOUR, CUSTOMER };
+	EXPECT_CALL(testableMailSender, sendMail(schedule)).Times(0);
 	bookingScheduler.addSchedule(schedule);
-	EXPECT_EQ(0, testableMailSender.getCountSendMailMethodIsCalled());
 }
 
 TEST_F(BookingItem, 이메일이있는경우에는이메일발송) {
 	Schedule* schedule = new Schedule{ ON_THE_HOUR, CAPACITY_PER_HOUR, CUSTOMER_WITH_MAIL };
+	EXPECT_CALL(testableMailSender, sendMail(schedule)).Times(1);
 	bookingScheduler.addSchedule(schedule);
-	EXPECT_EQ(1, testableMailSender.getCountSendMailMethodIsCalled());
 }
 
 TEST_F(BookingItem, 현재날짜가일요일인경우예약불가예외처리) {
