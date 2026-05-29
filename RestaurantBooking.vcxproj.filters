@@ -48,5 +48,8 @@
     <ClCompile Include="testable_sms_sender.cpp">
       <Filter>테스트 파일</Filter>
     </ClCompile>
+    <ClCompile Include="testable_mail_sender.cpp">
+      <Filter>테스트 파일</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
