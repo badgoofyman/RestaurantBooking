@@ -6,6 +6,11 @@
 
 using namespace testing;
 
+class MockCustomer : public Customer {
+public:
+	MOCK_METHOD(string, getEmail, (), (override));
+};
+
 class BookingItem : public Test {
 protected:
 	void SetUp() override {
@@ -14,6 +19,9 @@ protected:
 		
 		bookingScheduler.setSmsSender(&testableSmsSender);
 		bookingScheduler.setMailSender(&testableMailSender);
+
+		EXPECT_CALL(CUSTOMER, getEmail).WillRepeatedly(Return(""));
+		EXPECT_CALL(CUSTOMER_WITH_MAIL, getEmail).WillRepeatedly(Return("test@test.com"));
 	}
 
 public:
@@ -31,8 +39,11 @@ public:
 
 	tm NOT_ON_THE_HOUR;
 	tm ON_THE_HOUR;
-	Customer CUSTOMER{ "Fake name", "010-1234-5678" };
-	Customer CUSTOMER_WITH_MAIL{ "Fake name", "010-1234-5678", "test@test.com"};
+	MockCustomer CUSTOMER;
+	MockCustomer CUSTOMER_WITH_MAIL;
+	//Customer CUSTOMER{ "Fake name", "010-1234-5678" };
+	//Customer CUSTOMER_WITH_MAIL{ "Fake name", "010-1234-5678", "test@test.com"};
+
 	const int UNDER_CAPACITY = 1;
 	const int CAPACITY_PER_HOUR = 3;
 
