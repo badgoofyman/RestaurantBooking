@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="RestaurantBooking.vcxproj" />
+  <Project Path="RestaurantBooking.vcxproj" Id="863f7064-f9f0-4bd7-955a-b11e186ae25b" />
 </Solution>
