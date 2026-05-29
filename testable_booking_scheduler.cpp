@@ -1,13 +1,9 @@
+#include "gmock/gmock.h"
 #include "booking_scheduler.cpp"
 
 class TestableBookingScheduler : public BookingScheduler {
 public:
-	TestableBookingScheduler(int caparityPerHour, time_t now) : BookingScheduler(caparityPerHour), now_(now) {}
+	TestableBookingScheduler(int caparityPerHour) : BookingScheduler(caparityPerHour) {}
 
-	time_t getNow() override {
-		return now_;
-	}
-
-private:
-	time_t now_;
+	MOCK_METHOD(time_t, getNow, (), (override));
 };

@@ -107,9 +107,10 @@ TEST_F(BookingItem, 이메일이있는경우에는이메일발송) {
 }
 
 TEST_F(BookingItem, 현재날짜가일요일인경우예약불가예외처리) {
-	tm result = { 0, 0, 17, 28, 3 - 1, 2021 - 1900, 0, 0, -1 };	// SUNDAY
-	time_t now = mktime(&result);
-	BookingScheduler* bookingScheduler = new TestableBookingScheduler{ CAPACITY_PER_HOUR, now };
+	tm SUNDAY_ON_THE_HOUR = { 0, 0, 17, 28, 3 - 1, 2021 - 1900, 0, 0, -1 };
+	TestableBookingScheduler mockScheduler{ CAPACITY_PER_HOUR };
+	EXPECT_CALL(mockScheduler, getNow()).WillRepeatedly(Return(mktime(&SUNDAY_ON_THE_HOUR)));
+	BookingScheduler* bookingScheduler = &mockScheduler;
 	try {
 		Schedule* schedule = new Schedule{ ON_THE_HOUR, UNDER_CAPACITY, CUSTOMER_WITH_MAIL };
 		bookingScheduler->addSchedule(schedule);
@@ -121,9 +122,10 @@ TEST_F(BookingItem, 현재날짜가일요일인경우예약불가예외처리) {
 }
 
 TEST_F(BookingItem, 현재날짜가일요일이아닌경우예약가능) {
-	tm result = { 0, 0, 17, 3, 6 - 1, 2024 - 1900, 0, 0, -1 };	// MONDAY
-	time_t now = mktime(&result);
-	BookingScheduler* bookingScheduler = new TestableBookingScheduler{ CAPACITY_PER_HOUR, now };
+	tm MONDAY_ON_THE_HOUR = { 0, 0, 17, 3, 6 - 1, 2024 - 1900, 0, 0, -1 };
+	TestableBookingScheduler mockScheduler{ CAPACITY_PER_HOUR };
+	EXPECT_CALL(mockScheduler, getNow()).WillRepeatedly(Return(mktime(&MONDAY_ON_THE_HOUR)));
+	BookingScheduler* bookingScheduler = &mockScheduler;
 	Schedule* schedule = new Schedule{ ON_THE_HOUR, UNDER_CAPACITY, CUSTOMER_WITH_MAIL };
 	bookingScheduler->addSchedule(schedule);
 	EXPECT_EQ(true, bookingScheduler->hasSchedule(schedule));
