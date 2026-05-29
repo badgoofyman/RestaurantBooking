@@ -2,6 +2,7 @@
 #include <vector>
 #include <stdexcept>
 #include <algorithm>
+#include <ctime>
 
 #include "schedule.cpp"
 #include "mail_sender.cpp"
@@ -12,12 +13,17 @@ using std::vector;
 class BookingScheduler {
 public:
     BookingScheduler(int capacityPerHour) :
-        capacityPerHour{ capacityPerHour } {
+        capacityPerHour{ capacityPerHour }, hasCustomNow{ false }, customNow{ 0 } {
         smsSender = new SmsSender();
         mailSender = new MailSender();
     }
 
     void addSchedule(Schedule* schedule) {
+
+        // 일요일에는 시스템을 오픈하지 않는다.
+        if (getDayOfWeek(getNow()) == "Sunday") {
+            throw std::runtime_error("Booking system is not available on sunday");
+        }
 
         // 정각에 예약하지 않을 경우 RuntimeException 발생
         if (schedule->getDateTime().tm_min != 0) {
@@ -35,14 +41,6 @@ public:
             throw std::runtime_error("Number of people is over restaurant capacity per hour");
         }
 
-        /*
-        // 일요일에는 시스템을 오픈하지 않는다.
-        time_t now = time(nullptr);
-        if (getDayOfWeek(now) == "Sunday") {
-            throw std::runtime_error("Booking system is not available on sunday");
-        }
-        */
-
         schedules.push_back(schedule);
 
         // 고객에게 SMS 발송
@@ -54,7 +52,6 @@ public:
     }
 
     bool hasSchedule(Schedule* schedule) {
-        //check if an element exists in array
         return std::find(schedules.begin(), schedules.end(), schedule) != schedules.end();
     }
 
@@ -66,13 +63,21 @@ public:
         this->mailSender = mailSender;
     }
 
+    void setNow(time_t now) {
+        this->customNow = now;
+        this->hasCustomNow = true;
+    }
+
 private:
-    //두 시간이 같은지 확인
+    time_t getNow() {
+        if (hasCustomNow) return customNow;
+        return time(nullptr);
+    }
+
     bool isSameTime(tm a, tm b) {
         return mktime(&a) == mktime(&b);
     }
 
-    //요일을 알려주는 함수
     string getDayOfWeek(time_t tm_t) {
         tm tmTime;
         localtime_s(&tmTime, &tm_t);
@@ -85,6 +90,6 @@ private:
     vector<Schedule*> schedules;
     SmsSender* smsSender;
     MailSender* mailSender;
+    bool hasCustomNow;
+    time_t customNow;
 };
-
-
